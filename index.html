@@ -3,8 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prta · ACL 2020</title>
+<title>Prta: Analyzing Propaganda Techniques in the News · ACL 2020</title>
 <meta name="description" content="Prta: A System to Support the Analysis of Propaganda Techniques in the News. ACL 2020 demo. Learn to spot 18 propaganda techniques and see how the system finds them.">
+<link rel="canonical" href="https://sshaar.github.io/Prta/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sshaar.github.io/Prta/">
+<meta property="og:image" content="https://sshaar.github.io/publications/prta.png">
+<meta property="og:image:alt" content="Screenshot of the Prta system">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Prta: A System to Support the Analysis of Propaganda Techniques in the News",
+  "description": "Prta: A System to Support the Analysis of Propaganda Techniques in the News. ACL 2020 demo. Learn to spot 18 propaganda techniques and see how the system finds them.",
+  "url": "https://sshaar.github.io/Prta/",
+  "sameAs": "https://aclanthology.org/2020.acl-demos.32/",
+  "image": "https://sshaar.github.io/publications/prta.png",
+  "datePublished": "2020-07",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Giovanni Da San Martino"
+    },
+    {
+      "@type": "Person",
+      "name": "Shaden Shaar",
+      "url": "https://sshaar.github.io/"
+    },
+    {
+      "@type": "Person",
+      "name": "Yifan Zhang"
+    },
+    {
+      "@type": "Person",
+      "name": "Seunghak Yu"
+    },
+    {
+      "@type": "Person",
+      "name": "Alberto Barrón-Cedeño"
+    },
+    {
+      "@type": "Person",
+      "name": "Preslav Nakov"
+    }
+  ]
+}
+</script>
 <meta property="og:title" content="Prta: spot the propaganda technique">
 <meta property="og:description" content="A system that highlights 18 propaganda techniques in the news. ACL 2020 demo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b3fe0'/%3E%3Crect x='5' y='8' width='22' height='4' rx='1' fill='%23fff'/%3E%3Crect x='5' y='14' width='16' height='5' rx='1' fill='%23c8f53c'/%3E%3Crect x='5' y='21' width='22' height='4' rx='1' fill='%23fff'/%3E%3C/svg%3E">
@@ -165,7 +210,7 @@ h1{font-size:clamp(7rem,27vw,19rem);font-weight:900;font-stretch:75%;line-height
   <h1>Prta</h1>
   <p class="hl">The news can <mark style="--h:var(--lime)">persuade you</mark> without you noticing. This system <mark style="--h:var(--pink)">highlights how</mark>.</p>
   <p class="lede">Prta, the Propaganda Persuasion Techniques Analyzer, reads an article and marks the exact words that use a propaganda technique, naming the technique each time.</p>
-  <p class="authors"><span>Giovanni Da San Martino</span>, <span>Shaden Shaar</span>, <span>Yifan Zhang</span>, <span>Seunghak Yu</span>, <span>Alberto Barrón-Cedeño</span>, <span>Preslav Nakov</span></p>
+  <p class="authors"><span>Giovanni Da San Martino</span>, <span><a href="https://sshaar.github.io/" style="color:inherit">Shaden Shaar</a></span>, <span>Yifan Zhang</span>, <span>Seunghak Yu</span>, <span>Alberto Barrón-Cedeño</span>, <span>Preslav Nakov</span></p>
   <p class="aff">Qatar Computing Research Institute, HBKU; MIT CSAIL; Università di Bologna</p>
   <div class="links">
     <a href="https://aclanthology.org/2020.acl-demos.32/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg>Paper</a>
