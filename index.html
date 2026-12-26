@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prta · ACL 2020</title>
+<meta name="description" content="Prta: A System to Support the Analysis of Propaganda Techniques in the News. ACL 2020 demo. Learn to spot 18 propaganda techniques and see how the system finds them.">
+<meta property="og:title" content="Prta: spot the propaganda technique">
+<meta property="og:description" content="A system that highlights 18 propaganda techniques in the news. ACL 2020 demo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b3fe0'/%3E%3Crect x='5' y='8' width='22' height='4' rx='1' fill='%23fff'/%3E%3Crect x='5' y='14' width='16' height='5' rx='1' fill='%23c8f53c'/%3E%3Crect x='5' y='21' width='22' height='4' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75,700;75,800;75,900;100,400;100,500;100,600;100,700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#12143a; --sec:#4c4f78; --blue:#2b3fe0; --blue-d:#1a2aa8; --blue-l:#e6e9ff;
+  --lime:#c8f53c; --pink:#ff9ecb; --orange:#ffb45c; --cyan:#7fe3f2; --yellow:#ffe14a;
+  --bbc:#2b45e0; --fox:#e8590c;
+  --news:Newsreader,Georgia,serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:48px}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+a{color:var(--blue-d);text-underline-offset:3px}
+p{margin:.7rem 0}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2{font-size:clamp(2.2rem,5.6vw,3.7rem);font-weight:900;font-stretch:75%;line-height:.98;letter-spacing:-.015em}
+h3{font-size:1.25rem;font-weight:700;line-height:1.25}
+.sub{max-width:62ch;font-size:1.1rem;color:var(--sec);margin:1rem 0 0}
+section{padding:4.8rem 0}
+mark{background:var(--h,var(--lime));color:inherit;padding:.04em .14em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+:focus-visible{outline:3px solid var(--fox);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer}
+
+nav{position:sticky;top:0;z-index:5;background:var(--ink)}
+nav .wrap{display:flex;gap:1.4rem;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#d3d7ff;text-decoration:none;font-size:.95rem;padding:.75rem 0}
+nav a:hover{color:#fff;text-decoration:underline}
+nav .home{color:var(--lime);font-weight:900;font-stretch:75%;font-size:1.1rem;padding:.6rem 0}
+nav a:focus-visible{outline-offset:-4px}
+
+/* front page */
+.hero{background:var(--blue);color:#fff;text-align:center;overflow:hidden}
+.hero .wrap{padding-block:3rem 3.2rem}
+.venue{margin:0;font-weight:600}
+h1{font-size:clamp(7rem,27vw,19rem);font-weight:900;font-stretch:75%;line-height:.78;letter-spacing:-.035em;margin:1.6rem 0 2.1rem}
+.hl{font-family:var(--news);font-size:clamp(1.7rem,4.4vw,3.1rem);line-height:1.25;font-weight:500;letter-spacing:-.015em;max-width:21em;margin:0 auto;text-wrap:balance}
+.hl mark{color:var(--ink);background:linear-gradient(var(--h),var(--h)) no-repeat 0 0/100% 100%;animation:sweep .7s cubic-bezier(.5,0,.2,1) backwards}
+.hl mark:nth-of-type(1){animation-delay:.4s}.hl mark:nth-of-type(2){animation-delay:1s}
+@keyframes sweep{from{background-size:0 100%;color:#fff}}
+.lede{max-width:60ch;margin:1.3rem auto 0;font-size:1.1rem;color:#e0e4ff}
+.authors{font-weight:600;margin:1.5rem 0 0}.authors span{white-space:nowrap}
+.aff{font-size:.97rem;color:#cdd3ff;margin:.1rem 0 0}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.6rem 0 0}
+.links a{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:.4rem 1.2rem;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:4px}
+.links a:first-child{background:var(--lime);color:var(--ink)}
+.links a:hover{background:#fff;color:var(--ink)}
+.links a:focus-visible{outline-color:#fff}
+.links svg{width:18px;height:18px}
+
+/* quiz */
+.quiz{background:var(--yellow)}
+.quiz .sub{color:#4b420a}
+.game{display:grid;grid-template-columns:1.25fr 1fr;margin-top:1.9rem;background:#fff;border:3px solid var(--ink)}
+.clip{padding:2rem 2rem 1.6rem;display:flex;flex-direction:column;min-height:330px}
+.clip blockquote{font-family:var(--news);font-size:clamp(1.55rem,3.2vw,2.15rem);line-height:1.35;font-weight:500;letter-spacing:-.01em;margin:auto 0}
+.clip p{margin:0;color:var(--sec);font-weight:500}
+.opts{border-left:3px solid var(--ink);padding:1.5rem;background:var(--blue-l);display:flex;flex-direction:column;gap:.6rem}
+.opts>p{margin:0 0 .2rem;font-weight:600}
+.opts button{min-height:50px;text-align:left;padding:.55rem 1rem;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font-size:1.05rem;font-weight:600}
+.opts button:not(:disabled):hover{background:var(--cyan)}
+.opts button:disabled{cursor:default;opacity:.55}
+.opts button.ok{background:var(--lime);opacity:1}
+.opts button.no{background:#ffc3b0;opacity:1;text-decoration:line-through}
+.tell{min-height:7.6rem;margin-top:.3rem}
+.tell p{margin:0 0 .7rem}
+.tell .go,.btn{display:inline-flex;align-items:center;min-height:46px;padding:.5rem 1.3rem;border:0;border-radius:4px;background:var(--blue);color:#fff;font-size:1.02rem;font-weight:700;text-decoration:none}
+.tell .go:hover,.btn:hover{background:var(--ink)}
+
+/* catalogue */
+.cat{display:grid;grid-template-columns:19rem 1fr;gap:1.6rem;margin-top:1.9rem;align-items:start}
+.list{display:flex;flex-direction:column;border-top:2px solid var(--ink)}
+.list button{border:0;border-bottom:1px solid #cfd2ea;background:none;color:var(--ink);text-align:left;font-size:1.02rem;font-weight:500;padding:.5rem .7rem;min-height:42px}
+.list button:hover{background:var(--blue-l)}
+.list button[aria-pressed=true]{background:var(--h);font-weight:700}
+.sheet{position:sticky;top:70px;background:var(--h);padding:2.4rem;min-height:430px;display:flex;flex-direction:column}
+.sheet h3{font-size:clamp(2rem,4.6vw,3.2rem);font-weight:900;font-stretch:75%;line-height:1}
+.sheet .def{font-size:1.15rem;max-width:44ch;margin:.8rem 0 1.8rem;font-weight:500}
+.sheet blockquote{background:#fff;margin:auto 0 0;padding:1.5rem 1.7rem;font-family:var(--news);font-size:1.35rem;line-height:1.5}
+
+/* compare */
+.compare{background:var(--blue-l)}
+.keys{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;list-style:none;padding:0;margin:1.6rem 0 0;font-weight:600}
+.keys li{display:flex;align-items:center;gap:.5rem}
+.keys li::before{content:"";width:15px;height:15px;border-radius:3px;background:var(--c)}
+.plot{background:#fff;padding:1.4rem 1.7rem 1.6rem;margin-top:1rem}
+.pr{display:grid;grid-template-columns:13rem 1fr;gap:1rem;align-items:center;padding:.6rem 0}
+.pr+.pr{border-top:1px solid #e3e5f5}
+.pr>span{font-weight:600}
+.pr .t{display:flex;align-items:center;gap:.5rem;height:20px;font-size:.95rem;font-variant-numeric:tabular-nums}
+.pr .t+.t{margin-top:2px}
+.pr .t i{height:18px;border-radius:0 4px 4px 0;background:var(--c);flex:none}
+.note{font-size:.97rem;color:var(--sec);max-width:78ch;margin:1rem 0 0}
+
+/* system */
+.system{background:var(--ink);color:#fff}
+.system .sub{color:#cdd1f7}
+.views{border:0;padding:0;margin:1.8rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.views label{cursor:pointer}.views input{position:absolute;opacity:0;pointer-events:none}
+.views span{display:block;padding:.6rem 1.1rem;border-radius:4px;background:#2c2f66;font-weight:600}
+.views label:hover span{background:#40448a}
+.views input:checked+span{background:var(--lime);color:var(--ink)}
+.views input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.system figure{margin:1rem 0 0}
+.system figure a{display:block;background:#fff;padding:.8rem;border-radius:4px}
+.system img{display:block;width:100%;height:auto}
+.system figcaption{margin-top:.9rem;font-size:1.05rem;max-width:70ch}
+.sys-note{color:#cdd1f7;margin:1.6rem 0 0;max-width:70ch}
+
+/* model */
+.gate{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:2.4rem}
+.gate li{position:relative;padding:1.5rem;background:var(--cyan)}
+.gate li:nth-child(2){background:var(--orange)}.gate li:nth-child(3){background:var(--pink)}
+.gate b{display:block;font-size:1.5rem;font-weight:900;font-stretch:75%;line-height:1.1}
+.gate p{margin:.6rem 0 0}
+.gate li+li::before{content:"";position:absolute;right:calc(100% + .55rem);top:50%;width:1.3rem;height:18px;transform:translateY(-50%);background:var(--ink);clip-path:polygon(0 36%,50% 36%,50% 0,100% 50%,50% 100%,50% 64%,0 64%)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:2.4rem;margin-top:2.4rem}
+.scores h3{margin-bottom:.6rem}
+.sc{display:grid;grid-template-columns:7.5rem 1fr 3rem;gap:.7rem;align-items:center;padding:.2rem 0}
+.sc i{display:block;height:20px;background:var(--c);border-radius:0 4px 4px 0}
+.sc b{text-align:right;font-variant-numeric:tabular-nums}
+
+.cite{background:var(--blue-d);color:#fff}
+.cite pre{margin:1.4rem 0 0;overflow-x:auto;font:400 .9rem/1.65 ui-monospace,Menlo,monospace;background:#101c7d;padding:1.2rem 1.3rem;color:#e0e4ff}
+.cite .btn{background:var(--lime);color:var(--ink);margin-top:1.4rem}.cite .btn:hover{background:#fff}
+
+@media (prefers-reduced-motion:reduce){.hl mark{animation:none}html{scroll-behavior:auto}}
+@media (max-width:860px){
+  section{padding:3.4rem 0}
+  .game,.scores{grid-template-columns:1fr}
+  .opts{border-left:0;border-top:3px solid var(--ink)}
+  .clip{min-height:250px;padding:1.5rem}
+  .gate{grid-template-columns:1fr;gap:2rem}
+  .gate li+li::before{right:auto;left:1.5rem;top:-1.05rem;transform:translateY(-50%) rotate(90deg)}
+  .cat{grid-template-columns:1fr}
+  .list{flex-direction:row;overflow-x:auto;border:0;gap:.4rem;order:-1;padding-bottom:.5rem}
+  .list button{flex:none;border:0;background:var(--blue-l)}
+  .sheet{position:static;padding:1.5rem;min-height:400px}
+  .pr{grid-template-columns:1fr;gap:.3rem}
+  .system figure a{overflow-x:auto}.system img{min-width:720px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+  <a class="home" href="#top">Prta</a>
+  <a href="#quiz">Play</a><a href="#techniques">Techniques</a><a href="#compare">Compare</a><a href="#system">System</a><a href="#model">Model</a><a href="#cite">Cite</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <p class="venue">ACL 2020 system demonstration</p>
+  <h1>Prta</h1>
+  <p class="hl">The news can <mark style="--h:var(--lime)">persuade you</mark> without you noticing. This system <mark style="--h:var(--pink)">highlights how</mark>.</p>
+  <p class="lede">Prta, the Propaganda Persuasion Techniques Analyzer, reads an article and marks the exact words that use a propaganda technique, naming the technique each time.</p>
+  <p class="authors"><span>Giovanni Da San Martino</span>, <span>Shaden Shaar</span>, <span>Yifan Zhang</span>, <span>Seunghak Yu</span>, <span>Alberto Barrón-Cedeño</span>, <span>Preslav Nakov</span></p>
+  <p class="aff">Qatar Computing Research Institute, HBKU; MIT CSAIL; Università di Bologna</p>
+  <div class="links">
+    <a href="https://aclanthology.org/2020.acl-demos.32/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg>Paper</a>
+    <a href="https://slideslive.com/38928622/prta-a-system-to-support-the-analysis-of-propaganda-techniques-in-the-news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 8.500 5.500 3.500-5.500 3.500z"/></svg>Talk</a>
+    <a href="#cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>BibTeX</a>
+  </div>
+</div></header>
+
+<main>
+<section id="quiz" class="quiz"><div class="wrap">
+  <h2>Can you spot the technique?</h2>
+  <p class="sub">Eight real snippets from the paper. Pick the technique, and the words that use it light up.</p>
+  <div class="game">
+    <div class="clip"><p id="round"></p><blockquote id="quote"></blockquote></div>
+    <div class="opts"><p>Which technique is this?</p><div id="opts" style="display:contents"></div><div class="tell" id="tell" aria-live="polite"></div></div>
+  </div>
+</div></section>
+
+<section id="techniques"><div class="wrap">
+  <h2>The 18 techniques</h2>
+  <p class="sub">Some play on emotion, others on bad logic. A text can use them and still be true, which is why spotting them is a different job from fact-checking.</p>
+  <div class="cat"><div class="list" id="list" role="group" aria-label="Techniques"></div><div class="sheet" id="sheet" aria-live="polite"></div></div>
+  <p class="note">Snippets and highlighted words are from Table 1 of the paper. The definitions here are our short versions.</p>
+</div></section>
+
+<section id="compare" class="compare"><div class="wrap">
+  <h2>Same topic, different techniques</h2>
+  <p class="sub">Prta gathered articles from about 250 news sources and grouped them by topic, so readers could compare outlets. This is what it found in coverage of gun control and gun rights.</p>
+  <ul class="keys"><li style="--c:var(--bbc)">BBC</li><li style="--c:var(--fox)">Fox News</li></ul>
+  <div class="plot" id="plot"></div>
+  <p class="note">Share of all the technique uses Prta marked in each outlet, from Figure 3 of the paper: 4,710 for the BBC and 7,126 for Fox News. The eight most common are shown. The system marked these automatically in 2020, so some will be wrong, and the totals depend on how many articles each outlet ran.</p>
+</div></section>
+
+<section id="system" class="system"><div class="wrap">
+  <h2>What the system looked like</h2>
+  <p class="sub">The public demo is no longer online, so here it is in pictures from the paper.</p>
+  <fieldset class="views" id="views"><legend hidden>Screen</legend>
+    <label><input type="radio" name="v" value="0" checked autocomplete="off"><span>Read an article</span></label>
+    <label><input type="radio" name="v" value="1" autocomplete="off"><span>Explore a topic</span></label>
+    <label><input type="radio" name="v" value="2" autocomplete="off"><span>Check your own text</span></label>
+  </fieldset>
+  <figure><a id="shotlink"><img id="shot" alt=""></a><figcaption id="cap"></figcaption></figure>
+</div></section>
+
+<section id="model"><div class="wrap">
+  <h2>One question before the other</h2>
+  <p class="sub">The model builds on BERT and learned from 350,000 words of news that professional annotators marked up by hand. It learns two tasks together, and the easier one guides the harder one.</p>
+  <ol class="gate">
+    <li><b>Read the sentence</b><p>BERT turns each word into numbers that depend on the words around it.</p></li>
+    <li><b>Is there any propaganda here?</b><p>If the model is confident there is none, it marks nothing in the sentence.</p></li>
+    <li><b>Which words, and which technique?</b><p>Otherwise each word gets one of the 18 techniques, or none.</p></li>
+  </ol>
+  <div class="scores" id="scores"></div>
+  <p class="note">F1 scores, out of 100. Finding the exact words and naming the technique is much harder than flagging the sentence.</p>
+</div></section>
+</main>
+
+<section id="cite" class="cite"><div class="wrap">
+  <h2>Cite the paper</h2>
+  <pre id="bib" tabindex="0">@inproceedings{da-san-martino-etal-2020-prta,
+  title     = "{P}rta: A System to Support the Analysis of Propaganda Techniques in the News",
+  author    = "Da San Martino, Giovanni and Shaar, Shaden and Zhang, Yifan and
+               Yu, Seunghak and Barr{\'o}n-Cede{\~n}o, Alberto and Nakov, Preslav",
+  booktitle = "Proceedings of the 58th Annual Meeting of the Association for
+               Computational Linguistics: System Demonstrations",
+  month     = jul,
+  year      = "2020",
+  address   = "Online",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2020.acl-demos.32/",
+  doi       = "10.18653/v1/2020.acl-demos.32",
+  pages     = "287--293"
+}</pre>
+  <button class="btn" id="copy" type="button">Copy BibTeX</button>
+</div></section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+/* ---- Table 1: [technique, definition, snippet with the marked words in brackets] ---- */
+const T = [
+  ['Loaded language','Words picked for their strong emotional pull, good or bad.','[Outrage] as Donald Trump suggests injecting disinfectant to kill virus.'],
+  ['Name calling','Giving someone or something a label the audience already loves or fears.','WHO: Coronavirus emergency is ‘[Public Enemy Number 1]’'],
+  ['Repetition','Saying the same thing again and again until it sticks.','I still have a [dream]. It is a [dream] deeply rooted in the American [dream]. I have a [dream] that …'],
+  ['Exaggeration or minimization','Making something seem much bigger, or much smaller, than it is.','Coronavirus [‘risk to the American people remains very low’], Trump said.'],
+  ['Doubt','Questioning whether someone or something can be trusted.','[Can the same be said for the Obama Administration]?'],
+  ['Appeal to fear or prejudice','Winning support by making people afraid of the alternative.','[A dark, impenetrable and “irreversible” winter of persecution of the faithful by their own shepherds will fall].'],
+  ['Flag-waving','Playing on pride in a country or group.','Mueller attempts [to stop the will of We the People]!!! It’s time to jail Mueller.'],
+  ['Causal oversimplification','Blaming one cause when there were several.','[If France had not have declared war on Germany then World War II would have never happened.]'],
+  ['Slogans','A short, catchy phrase that is easy to repeat.','[“BUILD THE WALL!”] Trump tweeted.'],
+  ['Appeal to authority','Treating a claim as true because someone important said so.','[Monsignor Jean-François Lantheaume, who served as first Counsellor of the Nunciature in Washington, confirmed that “Viganò said the truth. That’s all.”]'],
+  ['Black-and-white fallacy','Presenting two options as if they were the only ones.','Francis said these words: “[Everyone is guilty for the good he could have done and did not do … If we do not oppose evil, we tacitly feed it].”'],
+  ['Obfuscation','Staying vague on purpose, so readers fill in the meaning themselves.','[Women and men are physically and emotionally different. The sexes are not “equal,” then, and therefore the law should not pretend that we are!]'],
+  ['Thought-terminating cliché','A stock phrase that shuts the discussion down.','[I do not really see any problems there.] Marx is the President.'],
+  ['Whataboutism','Answering criticism by accusing the critic of hypocrisy.','President Trump —[who himself avoided national military service] in the 1960’s— keeps beating the war drums over North Korea.'],
+  ['Reductio ad Hitlerum','Rejecting something by tying it to a group people despise.','“Vichy journalism,” a term which now fits so much of the mainstream media. [It collaborates in the same way that the Vichy government in France collaborated with the Nazis.]'],
+  ['Red herring','Bringing up something beside the point to pull attention away.','[“You may claim that the death penalty is an ineffective deterrent against crime – but what about the victims of crime? How do you think surviving family members feel when they see the man who murdered their son kept in prison at their expense? Is it right that they should pay for their son’s murderer to be fed and housed?”]'],
+  ['Bandwagon','Urging people to join in because others already have.','He tweeted, “[EU no longer considers #Hamas a terrorist group. Time for US to do same.”]'],
+  ['Straw man','Swapping someone’s point for a weaker one, then attacking that.','“Take it seriously, but with a large grain of salt.” [Which is just Allen’s more nuanced way of saying: “Don’t believe it.”]'],
+];
+const INKS = ['--lime','--pink','--orange','--cyan','--yellow'];
+const lit = (s) => s.replace(/\[/g, '<mark>').replace(/\]/g, '</mark>'), plain = (s) => s.replace(/[[\]]/g, '');
+
+/* ---- game ---- */
+// technique, then the three wrong answers
+const Q = [[8,2,17,4],[0,10,15,16],[4,6,2,9],[2,8,12,3],[13,16,7,8],[6,17,9,3],[7,0,16,14],[17,5,8,2]];
+const ORDER = [2,0,3,1,1,3,0,2]; // where the right answer sits
+let round = 0, score = 0;
+function ask() {
+  const [right, ...wrong] = Q[round], opts = [...wrong]; opts.splice(ORDER[round], 0, right);
+  $('round').textContent = `Snippet ${round + 1} of ${Q.length}`;
+  $('quote').textContent = plain(T[right][2]); $('quote').style.setProperty('--h', `var(${INKS[round % 5]})`);
+  $('tell').innerHTML = '';
+  $('opts').innerHTML = opts.map((o) => `<button type="button" data-o="${o}">${T[o][0]}</button>`).join('');
+  $('opts').querySelectorAll('button').forEach((b) => b.onclick = () => {
+    const ok = +b.dataset.o === right; score += ok;
+    $('opts').querySelectorAll('button').forEach((x) => { x.disabled = true; if (+x.dataset.o === right) x.className = 'ok'; else if (x === b) x.className = 'no'; });
+    $('quote').innerHTML = lit(T[right][2]);
+    const last = round === Q.length - 1;
+    $('tell').innerHTML = `<p><b>${ok ? 'Yes.' : `The answer is ${T[right][0].toLowerCase()}.`}</b> ${T[right][1]}</p>` + (last ? `<p><b>You got ${score} of ${Q.length}.</b></p>` : '') + `<button type="button" class="go">${last ? 'Play again' : 'Next snippet'}</button>`;
+    const go = $('tell').querySelector('.go'); go.focus({ preventScroll: true });
+    go.onclick = () => { if (last) round = score = 0; else round++; ask(); $('opts').querySelector('button').focus({ preventScroll: true }); };
+  });
+}
+ask();
+
+/* ---- catalogue ---- */
+$('list').innerHTML = T.map(([n], i) => `<button type="button" style="--h:var(${INKS[i % 5]})">${n}</button>`).join('');
+function open(i) {
+  [...$('list').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const ink = `var(${INKS[i % 5]})`; $('sheet').style.setProperty('--h', ink);
+  $('sheet').innerHTML = `<h3>${T[i][0]}</h3><p class="def">${T[i][1]}</p><blockquote>${lit(T[i][2])}</blockquote>`;
+}
+[...$('list').children].forEach((b, i) => b.onclick = () => open(i)); open(0);
+
+/* ---- Figure 3a and 3b: counts ---- */
+const BBC = { total: 4710 }, FOX = { total: 7126 };
+const FIG3 = [['Loaded language',1944,2535],['Name calling',928,858],['Flag-waving',475,1216],['Doubt',450,578],['Exaggeration or minimization',344,292],['Slogans',116,1181],['Appeal to fear or prejudice',161,98],['Causal oversimplification',114,186]];
+$('plot').innerHTML = FIG3.map(([n, b, f]) => {
+  const t = (v, tot, c, who) => { const p = v / tot * 100; return `<div class="t"><i style="width:calc(${(p / 45 * 100).toFixed(2)}% - 3rem * ${(p / 45).toFixed(3)});--c:var(${c})"></i><span aria-label="${who}">${p.toFixed(1)}%</span></div>`; };
+  return `<div class="pr"><span>${n}</span><div>${t(b, BBC.total, '--bbc', 'BBC')}${t(f, FOX.total, '--fox', 'Fox News')}</div></div>`;
+}).join('');
+
+/* ---- screens ---- */
+const SHOTS = [
+  ['article.jpg','A Guardian opinion piece about Brexit with phrases highlighted in different colors, a pop-up that defines loaded language, and side panels for filtering.','Each color is a technique. Pointing at a phrase explains it, and the slider hides marks the model is less sure about. This is a Guardian opinion piece about Brexit.'],
+  ['topic.jpg','The page for the coronavirus outbreak, with a list of news outlets on the left and a chart of technique counts on the right.','Every outlet covering a topic, with the techniques found across all of them. Readers could filter by date, keyword or political leaning. This is the coronavirus outbreak of 2019 and 2020.'],
+  ['churchill.jpg','A text box holding a Winston Churchill speech, and below it the same speech with phrases highlighted.','Readers could paste in any text or link. This is a wartime speech by Winston Churchill, where Prta found a lot of flag-waving and appeals to fear.'],
+];
+function screen() {
+  const [src, alt, cap] = SHOTS[+document.querySelector('[name=v]:checked').value];
+  $('shot').src = $('shotlink').href = src; $('shot').alt = alt; $('cap').textContent = cap;
+}
+$('views').addEventListener('change', screen); screen();
+
+/* ---- scores ---- */
+$('scores').innerHTML = [['Spot a sentence with propaganda', 60.71, 57.74],['Find the exact words and technique', 22.58, 21.39]].map(([n, a, b]) =>
+  `<div><h3>${n}</h3>${[['Our model', a, '--blue'],['BERT baseline', b, '--sec']].map(([m, v, c]) => `<div class="sc"><span>${m}</span><i style="width:${v}%;--c:var(${c})"></i><b>${v.toFixed(1)}</b></div>`).join('')}</div>`).join('');
+
+$('copy').addEventListener('click', async () => {
+  const b = $('copy');
+  try { await navigator.clipboard.writeText($('bib').textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('bib')); b.textContent = 'Press Cmd or Ctrl+C'; }
+  setTimeout(() => (b.textContent = 'Copy BibTeX'), 2500);
+});
+</script>
+</body>
+</html>
